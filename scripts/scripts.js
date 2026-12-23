@@ -146,7 +146,6 @@ function decorateButtons(main) {
  * Decorates the main element.
  * @param {Element} main The main element
  */
-// eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
@@ -208,10 +207,26 @@ function loadDelayed() {
   // load anything that can be postponed to the latest here
 }
 
-async function loadPage() {
+export async function loadPage() {
   await loadEager(document);
   await loadLazy(document);
   loadDelayed();
 }
 
 loadPage();
+
+const loadQuickEdit = async (...args) => {
+  // eslint-disable-next-line import/no-cycle
+  const { default: initQuickEdit } = await import('../tools/quick-edit/quick-edit.js');
+  initQuickEdit(...args);
+};
+
+function initSidekick() {
+  const init = (sk) => sk.addEventListener('custom:quick-edit', loadQuickEdit);
+  const sk = document.querySelector('aem-sidekick');
+  if (sk) init(sk);
+  else document.addEventListener('sidekick-ready', () => init(document.querySelector('aem-sidekick')), { once: true });
+}
+
+initSidekick();
+if (new URLSearchParams(window.location.search).has('quick-edit')) loadQuickEdit();
