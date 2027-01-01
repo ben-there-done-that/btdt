@@ -1,0 +1,9 @@
+name: h6m events
+run-name: h6m ${{ github.event.action }}
+on:
+  repository_dispatch:
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.action }}"
